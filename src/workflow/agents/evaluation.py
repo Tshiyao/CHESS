@@ -50,7 +50,7 @@ class ExecutionAccuracy(Tool):
             evaluation_result.update({
                 "Question": state.task.question,
                 "Evidence": state.task.evidence,
-                "GOLD_SQL": state.task.SQL,
+                "GOLD_SQL": state.task.SQL or state.task.query,
                 "PREDICTED_SQL": predicted_sql
             })
             self.evaluation_results[key] = evaluation_result
@@ -77,7 +77,7 @@ class ExecutionAccuracy(Tool):
         
         response = DatabaseManager().compare_sqls(
             predicted_sql=SQL,
-            ground_truth_sql=state.task.SQL,
+            ground_truth_sql=state.task.SQL or state.task.query,
         )
         result = {
             "exec_res": response["exec_res"],

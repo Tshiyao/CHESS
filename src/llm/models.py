@@ -71,11 +71,11 @@ def call_llm_chain(prompt: Any, engine: Any, parser: Any, request_kwargs: Dict[s
             output = chain.invoke(request_kwargs)
             if isinstance(output, str):
                 if output.strip() == "":
-                    engine = get_llm_chain("gemini-1.5-flash")
+                    engine = get_llm_chain("glm-z1")
                     raise OutputParserException("Empty output")
             else:
                 if output.content.strip() == "":    
-                    engine = get_llm_chain("gemini-1.5-flash")
+                    engine = get_llm_chain("glm-z1")
                     raise OutputParserException("Empty output")
             output = parser.invoke(output)
             logger.log_conversation(

@@ -13,6 +13,7 @@ def get_db_all_tables(db_path: str) -> List[str]:
     Returns:
         List[str]: A list of table names.
     """
+    print(f"db_path: {db_path}")
     try:
         raw_table_names = execute_sql(db_path, "SELECT name FROM sqlite_master WHERE type='table';")
         return [table[0].replace('\"', '').replace('`', '') for table in raw_table_names if table[0] != "sqlite_sequence"]
@@ -50,6 +51,7 @@ def get_db_schema(db_path: str) -> Dict[str, List[str]]:
     """
     try:
         table_names = get_db_all_tables(db_path)
+        print(f"db_path: {db_path}, table_names: {table_names}")
         return {table_name: get_table_all_columns(db_path, table_name) for table_name in table_names}
     except Exception as e:
         logging.error(f"Error in get_db_schema: {e}")

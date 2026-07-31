@@ -18,9 +18,19 @@ from database_utils.db_catalog.search import query_vector_db
 from database_utils.db_catalog.preprocess import EMBEDDING_FUNCTION
 from database_utils.db_catalog.csv_utils import load_tables_description
 
-load_dotenv(override=True)
-DB_ROOT_PATH = Path(os.getenv("DB_ROOT_PATH"))
+from dotenv import find_dotenv
 
+print(find_dotenv())
+print(os.getenv("OPENAI_API_KEY"))
+print(os.getenv("DB_ROOT_DIRECTORY"))
+print("cwd:", os.getcwd())
+
+result = load_dotenv(override=True)
+# print(result)
+t = os.getenv("DB_ROOT_PATH")
+# print(f"DB_ROOT_PATH from .env: {t}")
+DB_ROOT_PATH = Path(t)
+# print(f"DB_ROOT_PATH: {DB_ROOT_PATH}")
 INDEX_SERVER_HOST = os.getenv("INDEX_SERVER_HOST")
 INDEX_SERVER_PORT = int(os.getenv("INDEX_SERVER_PORT"))
 
@@ -63,8 +73,14 @@ class DatabaseManager:
 
     def _set_paths(self):
         """Sets the paths for the database files and directories."""
-        self.db_path = DB_ROOT_PATH / f"{self.db_mode}_databases" / self.db_id / f"{self.db_id}.sqlite"
-        self.db_directory_path = DB_ROOT_PATH / f"{self.db_mode}_databases" / self.db_id
+        self.db_path = DB_ROOT_PATH / f"database" / self.db_id / f"{self.db_id}.sqlite"   #spider
+        self.db_directory_path = DB_ROOT_PATH / f"database" / self.db_id
+                
+                
+                
+        # self.db_path = DB_ROOT_PATH / f"{self.db_mode}_databases" / self.db_id / f"{self.db_id}.sqlite"   # bird
+        # self.db_directory_path = DB_ROOT_PATH / f"{self.db_mode}_databases" / self.db_id
+
 
     def set_lsh(self) -> str:
         """Sets the LSH and minhashes attributes by loading from pickle files."""

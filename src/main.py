@@ -50,6 +50,9 @@ def main():
     args = parse_arguments()
     dataset = load_dataset(args.data_path)
 
+    for item in dataset:
+        item["evidence"] = ""   # 或 [] / None，取决于 Task 定义
+        
     run_manager = RunManager(args)
     run_manager.initialize_tasks(dataset)
     run_manager.run_tasks()

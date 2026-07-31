@@ -36,6 +36,15 @@ Each configuration includes a constructor, parameters, and an optional preproces
 """
 
 ENGINE_CONFIGS: Dict[str, Dict[str, Any]] = {
+    "scnet": {
+        "constructor": ChatOpenAI,
+        "params": {
+            "model": os.getenv("SCNET_LLM_MODEL", "Qwen3-8B"),
+            "openai_api_key": os.getenv("SCNET_LLM_API_KEY",""),
+            "openai_api_base": os.getenv("SCNET_LLM_BASE_URL", "http://0.0.0.0:10303/v1"),
+            "temperature": 0
+        }
+    },
     "gemini-pro": {
         "constructor": ChatGoogleGenerativeAI,
         "params": {"model": "gemini-pro", "temperature": 0},

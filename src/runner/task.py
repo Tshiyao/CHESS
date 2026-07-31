@@ -18,4 +18,5 @@ class Task(BaseModel):
     question: str
     evidence: str
     SQL: Optional[str] = None
+    query: Optional[str] = None
     difficulty: Optional[str] = None

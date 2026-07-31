@@ -179,6 +179,8 @@ def _compare_sqls_outcomes(db_path: str, predicted_sql: str, ground_truth_sql: s
         Exception: If an error occurs during SQL execution.
     """
     try:
+        # print(f"A-------------Comparing SQLs:\nPredicted: {predicted_sql}\nGround Truth: {ground_truth_sql}")
+        # print(f"B-------------db_path: {db_path}")
         predicted_res = execute_sql(db_path, predicted_sql)
         ground_truth_res = execute_sql(db_path, ground_truth_sql)
         return int(set(predicted_res) == set(ground_truth_res))

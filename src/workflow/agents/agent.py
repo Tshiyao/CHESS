@@ -3,6 +3,8 @@ from workflow.agents.tool import Tool
 
 from llm.models import call_engine, get_llm_chain
 from llm.prompts import get_prompt
+import re
+
 
 class Agent:
     """
@@ -37,14 +39,22 @@ class Agent:
         try:
             for i in range(10):
                 response = self.call_agent(system_state)
-                print(f"Agent {self.name} response: {response}")
+                # print(f"Agent {self.name} response: {response}")
+                # print("1    Chat history:")
+                # for chat in self.chat_history:
+                    # print(f"  {chat['role']}: {chat['content']}")
                 if self.is_done(response):
                     break
+                print(f"2    Agent response: {response}")
                 tool_name = self.get_next_tool_name(response)
+                print(f"3    Agent {self.name} is calling tool: {tool_name}")
                 self.chat_history.append({"role": "agent", "content": f"<tool_call>{tool_name}</tool_call>"})
+                # print(f"4    Agent {self.name} is calling tool: {tool_name}")
                 tool = self.tools[tool_name]
+                # print(f"5    Agent {self.name} is calling tool: {tool}")
                 try:
                     tool_response = self.call_tool(tool, system_state)
+                    # print(f"6    Tool {tool_name} response: {tool_response}")
                     self.chat_history.append({"role": "tool_message", "content": tool_response})
                 except Exception as e:
                     print(f"Error in tool {tool_name}: {e}")
@@ -71,13 +81,40 @@ class Agent:
             return True
         return False
     
+    # def get_next_tool_name(self, response: str) -> str:
+    #     """
+    #     Get the next tool to call based on the response.
+    #     """
+    #     tool_name = response.split("<tool_call>")[1].split("</tool_call>")[0].strip()
+    #     if tool_name not in self.tools:
+    #         raise ValueError(f"Tool {tool_name} not found")
+    #     return tool_name
+    
+    import re
+
     def get_next_tool_name(self, response: str) -> str:
         """
         Get the next tool to call based on the response.
+        Supports both <tool_call>name</tool_call> and <tool>name</tool>.
         """
-        tool_name = response.split("<tool_call>")[1].split("</tool_call>")[0].strip()
+        patterns = [
+            r"<tool_call>\s*(.*?)\s*</tool_call>",
+            r"<tool>\s*(.*?)\s*</tool>",
+        ]
+
+        tool_name = None
+        for pattern in patterns:
+            match = re.search(pattern, response, re.DOTALL)
+            if match:
+                tool_name = match.group(1).strip()
+                break
+
+        if not tool_name:
+            raise ValueError(f"No tool call found in response: {response}")
+
         if tool_name not in self.tools:
-            raise ValueError(f"Tool {tool_name} not found")
+            raise ValueError(f"Tool {tool_name} not found. Available tools: {list(self.tools.keys())}")
+
         return tool_name
     
     def call_agent(self, system_state: SystemState) -> SystemState:

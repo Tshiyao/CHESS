@@ -83,6 +83,8 @@ class RunManager:
                 data = {"question_id": i, **data}
             self.update_final_predictions(data["question_id"])
             task = Task(**data)
+            # print(f"data: {data}, task: {task}")
+            # print(f"Initializing task: {task.db_id} {task.question_id}", f"Task details: {task.query}")
             self.tasks.append(task)
         self.total_number_of_tasks = len(self.tasks)
         print(f"Total number of tasks: {self.total_number_of_tasks}")
